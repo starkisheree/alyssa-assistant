@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111318">
+  <meta name="description" content="Alyssa, your personal AI companion.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <title>Alyssa</title>
+  <style>
+    :root{color-scheme:dark;--bg:#101217;--panel:#181b22;--panel2:#20242d;--line:#2b303b;--text:#f1f2f5;--muted:#9ba3b2;--accent:#a8c7fa;--accentText:#111827}
+    *{box-sizing:border-box} body{margin:0;background:radial-gradient(ellipse at 50% -20%,#273143 0%,var(--bg) 55%);color:var(--text);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
+    .app{max-width:820px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom)}
+    header{height:72px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line)}
+    .logo{width:42px;height:42px;border-radius:15px;background:linear-gradient(145deg,#dce8ff,#7c9acb);display:grid;place-items:center;color:#111827;font-weight:800;font-size:20px;box-shadow:0 6px 24px #7c9acb33}
+    .brand{flex:1}.brand strong{display:block;font-size:18px;letter-spacing:.2px}.status{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}.dot{width:7px;height:7px;border-radius:50%;background:#d5a84c}
+    .iconbtn{border:1px solid var(--line);background:var(--panel);color:var(--text);width:40px;height:40px;border-radius:13px;font-size:18px}
+    main{flex:1;display:flex;flex-direction:column;padding:24px 0 18px;min-height:0}.welcome{text-align:center;margin:auto auto 22px;max-width:500px}.orb{width:72px;height:72px;border-radius:26px;margin:0 auto 16px;background:linear-gradient(145deg,#dce8ff,#7897c8);display:grid;place-items:center;color:#101827;font-size:31px;box-shadow:0 12px 45px #7897c833}.welcome h1{font-size:27px;margin:0 0 7px}.welcome p{color:var(--muted);margin:0}.suggestions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:18px}.suggestions button{border:1px solid var(--line);background:#191d25;color:#cbd5e1;border-radius:999px;padding:9px 13px;font-size:13px}
+    #chat{display:flex;flex-direction:column;gap:14px;padding:4px 0 18px}.msg{max-width:88%;padding:12px 15px;border-radius:18px;white-space:pre-wrap;overflow-wrap:anywhere}.user{align-self:flex-end;background:#dce8ff;color:#182033;border-bottom-right-radius:5px}.assistant{align-self:flex-start;background:var(--panel2);border:1px solid var(--line);border-bottom-left-radius:5px}.error{color:#ffb4ab}
+    .composer{position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg) 20%);padding:12px 0 calc(12px + env(safe-area-inset-bottom));}.composebox{display:flex;gap:9px;align-items:flex-end;padding:8px;background:var(--panel);border:1px solid #343a47;border-radius:22px;box-shadow:0 10px 35px #0005}.composebox textarea{flex:1;resize:none;max-height:130px;min-height:42px;border:0;outline:0;background:transparent;color:var(--text);font:inherit;padding:9px 7px}.send{width:44px;height:44px;border:0;border-radius:15px;background:var(--accent);color:var(--accentText);font-size:19px;font-weight:700}.hint{text-align:center;color:#788292;font-size:11px;margin-top:8px}
+    .overlay{position:fixed;inset:0;background:#0009;display:none;align-items:flex-end;justify-content:center;padding:16px}.overlay.show{display:flex}.sheet{width:min(100%,520px);background:#1b1f28;border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:0 20px 70px #0008}.sheet h2{margin:0 0 8px}.sheet p{color:var(--muted);font-size:13px}.sheet label{display:block;font-size:13px;margin:16px 0 6px;color:#cbd5e1}.sheet input{width:100%;background:#101319;border:1px solid var(--line);border-radius:12px;padding:13px;color:white;font:inherit}.actions{display:flex;gap:9px;justify-content:flex-end;margin-top:18px}.actions button{padding:10px 15px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:white}.actions .primary{background:var(--accent);color:#172033;border:0;font-weight:650}
+    @media(min-width:650px){.app{padding-left:24px;padding-right:24px}.welcome{margin-bottom:32px}.overlay{align-items:center}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="logo">A</div>
+    <div class="brand"><strong>Alyssa</strong><div class="status"><span class="dot" id="dot"></span><span id="status">Interface ready · AI connection not configured</span></div></div>
+    <button class="iconbtn" id="settings" aria-label="Settings" title="Settings">⚙</button>
+  </header>
+  <main>
+    <section class="welcome" id="welcome">
+      <div class="orb">✦</div><h1>Hello, Sir.</h1><p>Your Alyssa space is ready. The interface can open independently; we'll connect her brain in the next stage.</p>
+      <div class="suggestions"><button data-prompt="Help me plan my day.">Plan my day</button><button data-prompt="Give me an interesting idea.">Surprise me</button><button data-prompt="Help me think through a problem.">Think with me</button></div>
+    </section>
+    <section id="chat" aria-live="polite"></section>
+  </main>
+  <div class="composer"><div class="composebox"><textarea id="input" rows="1" placeholder="Message Alyssa…" aria-label="Message Alyssa"></textarea><button class="send" id="send" aria-label="Send">↑</button></div><div class="hint">Alyssa's interface · AI connection will be added separately</div></div>
+</div>
+<div class="overlay" id="overlay"><div class="sheet"><h2>Connection settings</h2><p>This is where we'll add Alyssa's private AI server address later. The hosted interface itself does not need your office PC to open.</p><label for="endpoint">AI server address (optional for now)</label><input id="endpoint" placeholder="We'll configure this in the next stage" disabled><div class="actions"><button id="close">Close</button><button class="primary" id="ok">Got it</button></div></div></div>
+<script>
+  const chat=document.getElementById('chat'), input=document.getElementById('input'), welcome=document.getElementById('welcome');
+  function addMessage(text,who){welcome.style.display='none';const el=document.createElement('div');el.className='msg '+who;el.textContent=text;chat.appendChild(el);window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'});}
+  function send(){const text=input.value.trim();if(!text)return;addMessage(text,'user');input.value='';input.style.height='auto';addMessage('My interface is online, but my AI brain has not been connected yet. We will connect it in the next stage. ✨','assistant');}
+  document.getElementById('send').addEventListener('click',send);input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send();}});input.addEventListener('input',()=>{input.style.height='auto';input.style.height=Math.min(input.scrollHeight,130)+'px';});
+  document.querySelectorAll('[data-prompt]').forEach(b=>b.addEventListener('click',()=>{input.value=b.dataset.prompt;send();}));
+  const overlay=document.getElementById('overlay');document.getElementById('settings').onclick=()=>overlay.classList.add('show');document.getElementById('close').onclick=document.getElementById('ok').onclick=()=>overlay.classList.remove('show');overlay.addEventListener('click',e=>{if(e.target===overlay)overlay.classList.remove('show');});
+  if('serviceWorker' in navigator && location.protocol.startsWith('http')) window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body>
+</html>
