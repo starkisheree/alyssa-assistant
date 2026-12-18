@@ -299,6 +299,43 @@ button {
   </div>
 </main>
 
+<section class="companion-panel">
+
+  <h3>ALYSSA · Office PC</h3>
+
+  <p>Private Windows Companion connection</p>
+
+  <div id="companionStatus">
+    Companion not connected
+  </div>
+
+  <input
+    id="companionToken"
+    type="password"
+    placeholder="Enter private Companion key"
+    autocomplete="off"
+    autocapitalize="off"
+    spellcheck="false"
+  >
+
+  <div class="companion-buttons">
+
+    <button type="button" id="connectCompanion">
+      Connect Companion
+    </button>
+
+    <button type="button" id="openNotepad" disabled>
+      Open Notepad on Office PC
+    </button>
+
+  </div>
+
+  <p id="companionMessage">
+    Your private key is kept in this page's memory and is not saved.
+  </p>
+
+</section>
+
 <div class="composer">
   <div class="input-wrap">
     <textarea id="input" rows="1"
