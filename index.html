@@ -359,6 +359,128 @@ button {
 const AI_SERVER =
   "https://ter-alkapuri.taildbd8bd.ts.net";
 
+const COMPANION_SERVER = AI_SERVER + "/companion";
+
+let companionToken = "";
+
+const companionStatus =
+  document.getElementById("companionStatus");
+
+const companionMessage =
+  document.getElementById("companionMessage");
+
+const companionInput =
+  document.getElementById("companionToken");
+
+const connectButton =
+  document.getElementById("connectCompanion");
+
+const openNotepadButton =
+  document.getElementById("openNotepad");
+
+
+connectButton.addEventListener("click", async () => {
+
+  const token = companionInput.value.trim();
+
+  if (!token) {
+    companionMessage.textContent = "Please enter your Companion key.";
+    return;
+  }
+
+  connectButton.disabled = true;
+  companionStatus.textContent = "Connecting...";
+
+  try {
+    const response = await fetch(
+      COMPANION_SERVER + "/health",
+      {
+        method: "GET",
+        headers: {
+          Authorization: "Bearer " + token
+        },
+        cache: "no-store"
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error("Authentication failed: HTTP " + response.status);
+    }
+
+    const result = await response.json();
+
+    if (result.status !== "online") {
+      throw new Error("Companion is not ready.");
+    }
+
+    companionToken = token;
+    companionInput.value = "";
+
+    companionStatus.textContent = "Companion connected";
+    companionStatus.style.color = "#65c98b";
+
+    companionMessage.textContent =
+      "ALYSSA's Windows Companion is ready.";
+
+    openNotepadButton.disabled = false;
+
+  } catch (error) {
+    companionToken = "";
+    companionStatus.textContent = "Connection failed";
+    companionStatus.style.color = "#ff8585";
+    companionMessage.textContent = error.message;
+
+    openNotepadButton.disabled = true;
+
+  } finally {
+    connectButton.disabled = false;
+  }
+
+});
+
+
+openNotepadButton.addEventListener("click", async () => {
+
+  if (!companionToken) return;
+
+  openNotepadButton.disabled = true;
+  companionMessage.textContent = "Opening Notepad...";
+
+  try {
+    const response = await fetch(
+      COMPANION_SERVER + "/actions/open-app",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: "Bearer " + companionToken
+        },
+        body: JSON.stringify({
+          app: "notepad"
+        })
+      }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.detail || "Action failed.");
+    }
+
+    companionMessage.textContent =
+      "Success! Notepad started on your office PC. Process ID: " +
+      result.pid;
+
+  } catch (error) {
+    companionMessage.textContent =
+      "Could not open Notepad: " + error.message;
+
+  } finally {
+    openNotepadButton.disabled = false;
+  }
+
+});
+
 const SYSTEM_PROMPT = `
 Your name is Alyssa.
 You are a warm, intelligent, playful British female AI assistant.
