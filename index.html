@@ -214,57 +214,6 @@ button {
   font-size: 12px;
 }
 
-.companion-panel {
-  background: #171d29;
-  border: 1px solid #303747;
-  border-radius: 16px;
-  padding: 15px;
-  margin-bottom: 14px;
-}
-
-.companion-panel h3 {
-  margin: 0 0 5px;
-  font-size: 15px;
-}
-
-.companion-panel p {
-  color: #999eae;
-  font-size: 12px;
-  line-height: 1.5;
-}
-
-.companion-panel input {
-  width: 100%;
-  padding: 12px;
-  margin: 8px 0;
-  border-radius: 9px;
-  border: 1px solid #343b4c;
-  background: #10131b;
-  color: white;
-}
-
-.companion-buttons {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.companion-buttons button {
-  padding: 11px 14px;
-  border-radius: 10px;
-  background: #6558b7;
-  color: white;
-}
-
-.companion-buttons button:disabled {
-  opacity: .4;
-}
-
-#companionStatus {
-  color: #d6a34e;
-  font-size: 12px;
-}
-
 @media (min-width: 650px) {
   .app { padding: 24px; }
   .chat { padding: 35px 8px; }
@@ -298,43 +247,6 @@ button {
     What shall we talk about today?</p>
   </div>
 </main>
-
-<section class="companion-panel">
-
-  <h3>ALYSSA · Office PC</h3>
-
-  <p>Private Windows Companion connection</p>
-
-  <div id="companionStatus">
-    Companion not connected
-  </div>
-
-  <input
-    id="companionToken"
-    type="password"
-    placeholder="Enter private Companion key"
-    autocomplete="off"
-    autocapitalize="off"
-    spellcheck="false"
-  >
-
-  <div class="companion-buttons">
-
-    <button type="button" id="connectCompanion">
-      Connect Companion
-    </button>
-
-    <button type="button" id="openNotepad" disabled>
-      Open Notepad on Office PC
-    </button>
-
-  </div>
-
-  <p id="companionMessage">
-    Your private key is kept in this page's memory and is not saved.
-  </p>
-
-</section>
 
 <div class="composer">
   <div class="input-wrap">
