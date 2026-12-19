@@ -303,28 +303,22 @@ function addMessage(message, type) {
   return bubble;
 }
 
-// One-time authentication for the current browser session.
-// The secret is not embedded in GitHub source code.
-function getCompanionToken() {
+// Called only when Gemma requests an actual computer action.
+function getCompanionToken(actionName) {
   let token = sessionStorage.getItem("alyssa_companion_token");
 
-  if (!token) {
-    const entered = window.prompt(
-      "Enter your private ALYSSA Companion key. " +
-      "It will remain in this browser tab session only."
-    );
+  if (token) return token;
 
-    if (!entered || !entered.trim()) {
-      return null;
-    }
+  const entered = window.prompt(
+    "ALYSSA needs authorisation to " + actionName +
+    " on your office PC. Enter your private Companion key."
+  );
 
-    token = entered.trim();
+  if (!entered || !entered.trim()) return null;
 
-    sessionStorage.setItem(
-      "alyssa_companion_token",
-      token
-    );
-  }
+  token = entered.trim();
+
+  sessionStorage.setItem("alyssa_companion_token", token);
 
   return token;
 }
@@ -358,15 +352,58 @@ async function checkConnection() {
   }
 }
 
+async function executeAction(pendingAction) {
+  const supportedTargets = [
+    "notepad",
+    "calculator",
+    "file_explorer",
+    "paint"
+  ];
+
+  if (
+    pendingAction.action !== "open_app" ||
+    !supportedTargets.includes(pendingAction.target)
+  ) {
+    throw new Error("This action is not approved.");
+  }
+
+  const token = getCompanionToken(
+    "open " + pendingAction.target.replace("_", " ")
+  );
+
+  if (!token) return null;
+
+  const response = await fetch(
+    COMPANION_SERVER + "/execute",
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + token
+      },
+      cache: "no-store",
+      body: JSON.stringify(pendingAction)
+    }
+  );
+
+  const result = await response.json().catch(() => ({}));
+
+  if (response.status === 401) {
+    sessionStorage.removeItem("alyssa_companion_token");
+    throw new Error("Authorisation failed. Please send the command again.");
+  }
+
+  if (!response.ok) {
+    throw new Error(result.detail || "Computer action failed.");
+  }
+
+  return result;
+}
+
 async function sendMessage() {
   const message = input.value.trim();
 
   if (!message || sendButton.disabled) return;
-
-  // Authenticate before sending the message.
-  const token = getCompanionToken();
-
-  if (!token) return;
 
   input.value = "";
   input.style.height = "auto";
@@ -383,13 +420,14 @@ async function sendMessage() {
   sendButton.disabled = true;
 
   try {
+    // All messages go through Gemma and the Task Orchestrator.
+    // No Companion key is needed for ordinary conversation.
     const response = await fetch(
       COMPANION_SERVER + "/chat",
       {
         method: "POST",
         headers: {
-          "Content-Type": "application/json",
-          "Authorization": "Bearer " + token
+          "Content-Type": "application/json"
         },
         cache: "no-store",
         body: JSON.stringify({
@@ -400,24 +438,38 @@ async function sendMessage() {
 
     const data = await response.json().catch(() => ({}));
 
-    if (response.status === 401) {
-      sessionStorage.removeItem("alyssa_companion_token");
-
-      throw new Error(
-        "Companion authentication failed. Please send your message again and enter your key."
-      );
-    }
-
     if (!response.ok) {
       throw new Error(
-        data.detail || "ALYSSA request failed: " + response.status
+        data.detail || "ALYSSA server error: " + response.status
       );
     }
 
-    const answer = data.reply?.trim();
+    let answer = "";
 
-    if (!answer) {
-      throw new Error("ALYSSA returned an empty response.");
+    // Normal conversation: no key or computer operation.
+    if (data.intent === "chat") {
+      answer = data.reply;
+
+    // Unsupported computer task.
+    } else if (data.intent === "unsupported") {
+      answer = data.reply;
+
+    // Gemma has requested an approved computer action.
+    } else if (data.intent === "action_auth_required") {
+
+      replyBubble.textContent = data.reply;
+
+      const result = await executeAction(data.pending_action);
+
+      if (!result) {
+        answer = "I haven't performed that action, Sir, because authorisation was cancelled.";
+      } else {
+        answer = result.reply;
+        setStatus("Office PC task completed", true);
+      }
+
+    } else {
+      throw new Error("Unknown response from ALYSSA.");
     }
 
     replyBubble.textContent = answer;
@@ -427,20 +479,15 @@ async function sendMessage() {
       content: answer
     });
 
-    setStatus(
-      data.intent === "action"
-        ? "Office PC task completed"
-        : "AI brain connected",
-      true
-    );
+    if (data.intent !== "action_auth_required") {
+      setStatus("AI brain connected", true);
+    }
 
   } catch (error) {
     replyBubble.textContent =
       "I'm sorry, Sir. " + error.message;
 
     replyBubble.classList.add("error");
-
-    setStatus("Connection unavailable", false);
 
   } finally {
     sendButton.disabled = false;
